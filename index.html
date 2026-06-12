@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Interaktif - Bangun Ruang Kubus & Balok</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js untuk Simulasi 3D Bawaan -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- OrbitControls untuk interaksi mouse di 3D -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    
+    <style>
+        /* Memaksa rasio 16:9 pada layar desktop, namun tetap adaptif di perangkat mobile */
+        @media (min-width: 1024px) {
+            .ratio-16-9 {
+                aspect-ratio: 16 / 9;
+                max-height: 90vh;
+            }
+        }
+        /* Custom scrollbar untuk uraian materi */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-2 sm:p-4 font-sans select-none">
+
+    <!-- Kontainer Utama Mockup (Rasio 16:9 di Desktop) -->
+    <div class="ratio-16-9 w-full max-w-7xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col">
+        
+        <!-- Header / Identitas Media -->
+        <header class="bg-gradient-to-r from-blue-700 via-indigo-600 to-indigo-800 text-white px-6 py-3 flex flex-wrap justify-between items-center shadow-md">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 p-2 rounded-lg">
+                    <i class="fa-solid fa-cubes text-2xl text-amber-300"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-base md:text-lg tracking-wide leading-tight">MATEKA 3D: Kubus & Balok (Fase C)</h1>
+                    <p class="text-[11px] sm:text-xs text-blue-200">Mengonstruksi, Mengurai & Visualisasi Spasial</p>
+                </div>
+            </div>
+            
+            <div class="text-right text-[11px] sm:text-xs text-indigo-100 hidden sm:block">
+                <p class="font-semibold text-amber-300">Penyusun: Idvan Aprizal Biantara, S.Pd., M.Pd., Gr.</p>
+                <p>Matematika SD/Fase C</p>
+            </div>
+        </header>
+
+        <!-- Area Konten Utama (Kiri & Kanan) -->
+        <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+            
+            <!-- SEPARUH KIRI: PANEL PEMBELAJARAN (Tujuan, Materi, Evaluasi) -->
+            <div class="w-full lg:w-1/2 flex flex-col border-r border-slate-200 bg-slate-50 overflow-hidden h-1/2 lg:h-full">
+                
+                <!-- Tab Menu Navigasi Kiri -->
+                <nav class="flex border-b border-slate-200 bg-white text-xs sm:text-sm font-semibold">
+                    <button onclick="switchLeftTab('tujuan')" id="tab-tujuan" class="flex-1 py-3 px-2 text-center text-blue-600 border-b-2 border-blue-600 transition-all flex items-center justify-center gap-1.5 bg-blue-50/50">
+                        <i class="fa-solid fa-bullseye"></i> Tujuan
+                    </button>
+                    <button onclick="switchLeftTab('materi')" id="tab-materi" class="flex-1 py-3 px-2 text-center text-slate-600 hover:text-blue-600 border-b-2 border-transparent transition-all flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-book-open"></i> Uraian Materi
+                    </button>
+                    <button onclick="switchLeftTab('evaluasi')" id="tab-evaluasi" class="flex-1 py-3 px-2 text-center text-slate-600 hover:text-blue-600 border-b-2 border-transparent transition-all flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-graduation-cap"></i> Evaluasi (10 Soal)
+                    </button>
+                </nav>
+
+                <!-- Wadah Konten Kiri (Scrollable) -->
+                <div class="flex-1 overflow-y-auto p-4 sm:p-5 custom-scroll text-slate-700">
+                    
+                    <!-- KONTEN 1: TUJUAN PEMBELAJARAN -->
+                    <div id="content-tujuan" class="space-y-4">
+                        <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-lg">
+                            <h3 class="font-bold text-blue-800 text-sm sm:text-base flex items-center gap-2 mb-1">
+                                <i class="fa-solid fa-circle-check"></i> Capaian Pembelajaran (Fase C)
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Peserta didik dapat mengonstruksi dan mengurai bangun ruang (kubus, balok, dan gabungannya) dan mengenali visualisasi spasial (bagian depan, atas, dan samping). Mereka dapat membandingkan karakteristik antar bangun datar dan bangun ruang. Mereka dapat menentukan lokasi pada peta yang menggunakan sistem berpetak.
+                            </p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-slate-800 text-xs sm:text-sm uppercase tracking-wider text-indigo-700">Tujuan Pembelajaran Khusus:</h4>
+                            
+                            <div class="flex gap-3 items-start bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                                <span class="bg-amber-100 text-amber-800 font-extrabold w-6 h-6 flex items-center justify-center rounded-full text-xs shrink-0 mt-0.5">1</span>
+                                <p class="text-xs sm:text-sm text-slate-600">Menemukan dan membedakan unsur-unsur bangun ruang kubus dan balok secara mandiri.</p>
+                            </div>
+                            
+                            <div class="flex gap-3 items-start bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                                <span class="bg-amber-100 text-amber-800 font-extrabold w-6 h-6 flex items-center justify-center rounded-full text-xs shrink-0 mt-0.5">2</span>
+                                <p class="text-xs sm:text-sm text-slate-600">Mengonstruksi (merangkai) jaring-jaring menjadi bangun ruang kubus dan balok utuh secara spasial.</p>
+                            </div>
+
+                            <div class="flex gap-3 items-start bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                                <span class="bg-amber-100 text-amber-800 font-extrabold w-6 h-6 flex items-center justify-center rounded-full text-xs shrink-0 mt-0.5">3</span>
+                                <p class="text-xs sm:text-sm text-slate-600">Menganalisis visualisasi spasial (proyeksi pandangan depan, samping, dan atas) dari susunan kubus/balok.</p>
+                            </div>
+
+                            <div class="flex gap-3 items-start bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                                <span class="bg-amber-100 text-amber-800 font-extrabold w-6 h-6 flex items-center justify-center rounded-full text-xs shrink-0 mt-0.5">4</span>
+                                <p class="text-xs sm:text-sm text-slate-600">Menghitung volume bangun ruang kubus, balok, serta gabungan keduanya dengan rumus matematika yang tepat.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50 rounded-xl p-3 border border-amber-200 text-[11px] sm:text-xs text-amber-800 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info text-base text-amber-600 shrink-0"></i>
+                            <span>Gunakan panel navigasi di atas untuk berpindah materi atau memulai kuis evaluasi 10 soal!</span>
+                        </div>
+                    </div>
+
+                    <!-- KONTEN 2: URAIAN MATERI -->
+                    <div id="content-materi" class="hidden space-y-6">
+                        <!-- Sub-Materi 1: Unsur Bangun Ruang -->
+                        <div>
+                            <div class="flex items-center gap-2 border-b-2 border-indigo-100 pb-1 mb-3">
+                                <span class="bg-indigo-600 text-white text-xs px-2 py-0.5 rounded">Materi 1</span>
+                                <h3 class="font-bold text-slate-800 text-sm sm:text-base">Mengenal Unsur Kubus & Balok</h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 mb-3">
+                                Kubus dan balok memiliki struktur pembentuk yang mirip, namun bentuk sisinya berbeda.
+                            </p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-blue-50/50 p-3 rounded-xl border border-blue-100">
+                                    <h4 class="font-bold text-blue-800 text-xs sm:text-sm mb-1.5"><i class="fa-solid fa-cube"></i> Kubus</h4>
+                                    <ul class="text-[11px] sm:text-xs space-y-1 text-slate-600">
+                                        <li>• Memiliki <strong>6 Sisi</strong> berbentuk persegi sama besar.</li>
+                                        <li>• Memiliki <strong>12 Rusuk</strong> sama panjang.</li>
+                                        <li>• Memiliki <strong>8 Titik Sudut</strong> siku-siku.</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-amber-50/50 p-3 rounded-xl border border-amber-100">
+                                    <h4 class="font-bold text-amber-800 text-xs sm:text-sm mb-1.5"><i class="fa-solid fa-box"></i> Balok</h4>
+                                    <ul class="text-[11px] sm:text-xs space-y-1 text-slate-600">
+                                        <li>• Memiliki <strong>6 Sisi</strong> (minimal 2 pasang persegi panjang).</li>
+                                        <li>• Memiliki <strong>12 Rusuk</strong> (rusuk sejajar sama panjang).</li>
+                                        <li>• Memiliki <strong>8 Titik Sudut</strong>.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sub-Materi 2: Volume -->
+                        <div>
+                            <div class="flex items-center gap-2 border-b-2 border-indigo-100 pb-1 mb-3">
+                                <span class="bg-indigo-600 text-white text-xs px-2 py-0.5 rounded">Materi 2</span>
+                                <h3 class="font-bold text-slate-800 text-sm sm:text-base">Rumus Volume (Isi)</h3>
+                            </div>
+                            <div class="space-y-2 text-xs sm:text-sm text-slate-600">
+                                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                                    <p class="font-semibold text-slate-800">1. Volume Kubus (V)</p>
+                                    <p class="text-xs text-indigo-600 font-mono mt-0.5">V = s × s × s = s³</p>
+                                    <p class="text-[11px] text-slate-500 mt-1">Contoh: Jika panjang rusuk $s = 5\text{ cm}$, maka $V = 5 \times 5 \times 5 = 125\text{ cm}^3$.</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                                    <p class="font-semibold text-slate-800">2. Volume Balok (V)</p>
+                                    <p class="text-xs text-indigo-600 font-mono mt-0.5">V = p × l × t</p>
+                                    <p class="text-[11px] text-slate-500 mt-1">Contoh: Jika $p = 6\text{ cm}$, $l = 4\text{ cm}$, dan $t = 3\text{ cm}$, maka $V = 6 \times 4 \times 3 = 72\text{ cm}^3$.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sub-Materi 3: Visualisasi Spasial -->
+                        <div>
+                            <div class="flex items-center gap-2 border-b-2 border-indigo-100 pb-1 mb-3">
+                                <span class="bg-indigo-600 text-white text-xs px-2 py-0.5 rounded">Materi 3</span>
+                                <h3 class="font-bold text-slate-800 text-sm sm:text-base">Pandangan Spasial & Sistem Berpetak</h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 mb-3">
+                                Memahami bentuk 3D dari berbagai sudut pandang 2D dan menentukan lokasi pada koordinat berpetak:
+                            </p>
+                            <div class="grid grid-cols-3 gap-2 text-center text-[10px] sm:text-xs mb-3">
+                                <div class="p-2 bg-slate-100 rounded border border-slate-200">
+                                    <span class="font-bold text-indigo-700 block mb-1">Pandangan Depan</span>
+                                    Menggambarkan lebar dan tinggi dari arah depan.
+                                </div>
+                                <div class="p-2 bg-slate-100 rounded border border-slate-200">
+                                    <span class="font-bold text-indigo-700 block mb-1">Pandangan Atas</span>
+                                    Menggambarkan panjang dan lebar (seperti posisi lantai).
+                                </div>
+                                <div class="p-2 bg-slate-100 rounded border border-slate-200">
+                                    <span class="font-bold text-indigo-700 block mb-1">Pandangan Samping</span>
+                                    Menggambarkan lebar/tebal dan tinggi dari sisi kiri/kanan.
+                                </div>
+                            </div>
+                            <div class="bg-blue-50 p-3 rounded-lg border border-blue-200 text-xs text-blue-900">
+                                <p class="font-semibold"><i class="fa-solid fa-map-location-dot"></i> Sistem Berpetak (Grid):</p>
+                                <p class="mt-1">Sistem berpetak menggunakan kolom (huruf/angka mendatar) dan baris (angka tegak) untuk menentukan lokasi objek secara akurat pada peta atau bidang datar.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KONTEN 3: EVALUASI (10 SOAL INTERAKTIF) -->
+                    <div id="content-evaluasi" class="hidden">
+                        <!-- Layar Awal/Mulai Quiz -->
+                        <div id="quiz-start-screen" class="text-center py-6 space-y-4">
+                            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto text-3xl">
+                                <i class="fa-solid fa-file-invoice"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base sm:text-lg">Kuis Evaluasi Matematika Fase C</h3>
+                                <p class="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto mt-1">Uji pemahaman Anda melalui 10 butir soal pilihan ganda tentang unsur-unsur, volume kubus & balok, serta kemampuan spasial.</p>
+                            </div>
+                            <div class="bg-slate-100 p-3 rounded-lg text-xs text-left max-w-sm mx-auto space-y-1">
+                                <p><strong>Aturan Kuis:</strong></p>
+                                <p>1. Terdapat 10 soal dengan 5 opsi jawaban (A, B, C, D, E).</p>
+                                <p>2. Hanya ada 1 opsi jawaban yang paling benar.</p>
+                                <p>3. Hasil skor akhir dan pembahasan dapat dilihat di akhir kuis.</p>
+                            </div>
+                            <button onclick="startQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-lg shadow-md transition-all text-sm">
+                                Mulai Kuis Sekarang
+                            </button>
+                        </div>
+
+                        <!-- Panel Pertanyaan Aktif (Akan Diisi via JS) -->
+                        <div id="quiz-active-screen" class="hidden space-y-4">
+                            <div class="flex justify-between items-center bg-indigo-50 px-3 py-2 rounded-lg">
+                                <span class="text-xs font-semibold text-indigo-800" id="quiz-progress">Pertanyaan 1 dari 10</span>
+                                <span class="text-xs bg-amber-400 text-amber-950 font-bold px-2 py-0.5 rounded-full" id="quiz-timer">Waktu: <span id="timer-val">00:00</span></span>
+                            </div>
+
+                            <div class="bg-white p-4 rounded-xl border border-slate-200">
+                                <p id="quiz-question-text" class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed"></p>
+                            </div>
+
+                            <!-- Opsi Pilihan Jawaban A, B, C, D, E -->
+                            <div class="space-y-2" id="quiz-options-container">
+                                <!-- Opsi A -->
+                                <button onclick="selectOption('A')" id="btn-opt-A" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all text-xs sm:text-sm flex items-start gap-3">
+                                    <span class="bg-slate-200 text-slate-800 font-bold w-6 h-6 shrink-0 flex items-center justify-center rounded-lg text-xs">A</span>
+                                    <span id="text-opt-A" class="pt-0.5 text-slate-600">Jawaban A</span>
+                                </button>
+                                <!-- Opsi B -->
+                                <button onclick="selectOption('B')" id="btn-opt-B" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all text-xs sm:text-sm flex items-start gap-3">
+                                    <span class="bg-slate-200 text-slate-800 font-bold w-6 h-6 shrink-0 flex items-center justify-center rounded-lg text-xs">B</span>
+                                    <span id="text-opt-B" class="pt-0.5 text-slate-600">Jawaban B</span>
+                                </button>
+                                <!-- Opsi C -->
+                                <button onclick="selectOption('C')" id="btn-opt-C" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all text-xs sm:text-sm flex items-start gap-3">
+                                    <span class="bg-slate-200 text-slate-800 font-bold w-6 h-6 shrink-0 flex items-center justify-center rounded-lg text-xs">C</span>
+                                    <span id="text-opt-C" class="pt-0.5 text-slate-600">Jawaban C</span>
+                                </button>
+                                <!-- Opsi D -->
+                                <button onclick="selectOption('D')" id="btn-opt-D" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all text-xs sm:text-sm flex items-start gap-3">
+                                    <span class="bg-slate-200 text-slate-800 font-bold w-6 h-6 shrink-0 flex items-center justify-center rounded-lg text-xs">D</span>
+                                    <span id="text-opt-D" class="pt-0.5 text-slate-600">Jawaban D</span>
+                                </button>
+                                <!-- Opsi E -->
+                                <button onclick="selectOption('E')" id="btn-opt-E" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all text-xs sm:text-sm flex items-start gap-3">
+                                    <span class="bg-slate-200 text-slate-800 font-bold w-6 h-6 shrink-0 flex items-center justify-center rounded-lg text-xs">E</span>
+                                    <span id="text-opt-E" class="pt-0.5 text-slate-600">Jawaban E</span>
+                                </button>
+                            </div>
+
+                            <div class="flex justify-between items-center pt-2">
+                                <button onclick="prevQuestion()" id="btn-prev" class="px-4 py-2 text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-lg transition-all hidden">Kembali</button>
+                                <span class="flex-grow"></span>
+                                <button onclick="nextQuestion()" id="btn-next" class="px-5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow transition-all opacity-50 cursor-not-allowed" disabled>Selanjutnya</button>
+                            </div>
+                        </div>
+
+                        <!-- Layar Hasil / Skor Akhir -->
+                        <div id="quiz-result-screen" class="hidden text-center py-6 space-y-4">
+                            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-4xl">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base sm:text-lg">Evaluasi Selesai!</h3>
+                                <p class="text-xs text-slate-500 mt-1">Berikut adalah rincian capaian nilai evaluasi Anda.</p>
+                            </div>
+                            
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl max-w-xs mx-auto grid grid-cols-2 gap-2 text-center">
+                                <div>
+                                    <span class="text-slate-500 text-[10px] uppercase font-bold tracking-wider">Benar / Salah</span>
+                                    <p class="text-sm font-semibold text-slate-800" id="res-score-detail">0 / 0</p>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 text-[10px] uppercase font-bold tracking-wider">Nilai Akhir</span>
+                                    <p class="text-lg font-black text-indigo-600" id="res-final-score">0</p>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-2 justify-center pt-2">
+                                <button onclick="restartQuiz()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded-lg text-xs transition-all">Ulangi Kuis</button>
+                                <button onclick="showReviewList()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-lg text-xs transition-all flex items-center gap-1.5"><i class="fa-solid fa-list-check"></i> Lihat Pembahasan</button>
+                            </div>
+
+                            <!-- Detail Pembahasan Soal -->
+                            <div id="review-container" class="hidden text-left bg-white border border-slate-200 rounded-xl p-4 mt-4 space-y-3 max-h-64 overflow-y-auto custom-scroll">
+                                <h4 class="font-bold text-xs sm:text-sm text-slate-800 border-b pb-1.5"><i class="fa-solid fa-lightbulb text-amber-500"></i> Analisis & Pembahasan Soal:</h4>
+                                <div id="review-list-items" class="space-y-3.5 divide-y divide-slate-100">
+                                    <!-- Diisi via JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Footer Penyusun -->
+                <footer class="bg-slate-100 border-t border-slate-200 px-4 py-2 text-[10px] text-slate-500 flex justify-between items-center">
+                    <span>© Matematika Fase C - Kubus & Balok</span>
+                    <span>Penyusun: Idvan Aprizal Biantara, S.Pd., M.Pd., Gr.</span>
+                </footer>
+            </div>
+
+            <!-- SEPARUH KANAN: PANEL INTERAKTIF & SIMULASI (FULL) -->
+            <div class="w-full lg:w-1/2 flex flex-col bg-slate-900 text-white relative h-1/2 lg:h-full">
+                
+                <!-- Tab Menu Navigasi Kanan (Bisa pilih ThreeJS Simulasi bawaan ATAU Iframe Assemblr Edu) -->
+                <div class="absolute top-3 left-3 right-3 z-10 flex gap-2 justify-between items-center">
+                    <div class="bg-slate-950/80 backdrop-blur-md p-1 rounded-lg flex border border-slate-800 text-[11px] sm:text-xs">
+                        <button onclick="switchRightTab('assemblr')" id="btn-tab-assemblr" class="px-3 py-1 rounded bg-indigo-600 text-white font-bold transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-play text-amber-300"></i> Assemblr Edu 3D
+                        </button>
+                        <button onclick="switchRightTab('built-in')" id="btn-tab-builtin" class="px-3 py-1 rounded text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Simulasi Jaring-Jaring
+                        </button>
+                    </div>
+
+                    <!-- Indikator 3D -->
+                    <div id="control-hint" class="bg-black/60 backdrop-blur px-2.5 py-1 rounded-lg text-[10px] text-slate-300 flex items-center gap-1 hidden">
+                        <i class="fa-solid fa-arrows-spin animate-spin text-amber-300"></i>
+                        <span>Putar Objek dengan Mouse/Touch</span>
+                    </div>
+                </div>
+
+                <!-- WADAH UTAMA 1: EMBED IFRAME ASSEMBLR EDU (Default Aktif) -->
+                <div id="container-assemblr-embed" class="w-full h-full relative flex flex-col justify-center items-center bg-slate-950">
+                    <!-- Area Tampilan Iframe (Aktif secara default) -->
+                    <div id="assemblr-iframe-wrapper" class="absolute inset-0 w-full h-full z-0">
+                        <iframe id="assemblr-iframe-element" src="https://viewer.assemblrworld.com/Embed/-oGVzepfhnFhYsbTwHbQ" class="w-full h-full border-none" allow="camera; microphone; gyroscope; accelerometer; magnetometer; xr-spatial-tracking; fullscreen" allowfullscreen></iframe>
+                    </div>
+                </div>
+
+                <!-- WADAH UTAMA 2: SIMULASI 3D BAWAAN (Three.js Jaring-Jaring - Sembunyi secara default) -->
+                <div id="container-3d-builtin" class="hidden w-full h-full relative flex flex-col justify-between p-4 pt-16">
+                    <!-- Area Tampilan Canvas Three.js -->
+                    <div id="canvas-3d-mount" class="absolute inset-0 z-0"></div>
+
+                    <!-- Panel Kontrol Simulasi di atas Canvas -->
+                    <div class="z-10 bg-slate-950/70 backdrop-blur-md p-3.5 rounded-xl border border-white/10 mt-auto max-w-sm ml-auto mr-auto w-full space-y-3 shadow-lg">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Opsi Jaring-Jaring:</span>
+                            <div class="flex gap-1.5">
+                                <button onclick="setShape3D('cube')" id="btn-shape-cube" class="px-2 py-0.5 rounded text-[10px] bg-indigo-600 font-bold border border-indigo-400">KUBUS</button>
+                                <button onclick="setShape3D('rect')" id="btn-shape-rect" class="px-2 py-0.5 rounded text-[10px] bg-slate-800 hover:bg-slate-700 border border-slate-700">BALOK</button>
+                            </div>
+                        </div>
+
+                        <!-- Slider untuk membuka dan menutup jaring-jaring -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-[11px]">
+                                <span>Tahapan Jaring-Jaring:</span>
+                                <span class="font-bold text-amber-400" id="fold-percentage">Sempurna (3D)</span>
+                            </div>
+                            <input type="range" id="fold-slider" min="0" max="100" value="100" oninput="onFoldSliderChange(this.value)" class="w-full accent-amber-500 cursor-pointer h-2 bg-slate-800 rounded-lg appearance-none">
+                            <div class="flex justify-between text-[9px] text-slate-400">
+                                <span>Terbuka (2D)</span>
+                                <span>Setengah Lipat</span>
+                                <span>Tertutup (3D)</span>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Putar Otomatis -->
+                        <div class="flex justify-between items-center text-[11px] pt-1 border-t border-white/5">
+                            <span>Putar Otomatis:</span>
+                            <button onclick="toggleAutoRotate()" id="btn-auto-rotate" class="bg-emerald-600 hover:bg-emerald-700 px-3 py-1 rounded text-[10px] font-bold flex items-center gap-1 transition-all">
+                                <i class="fa-solid fa-play"></i> AKTIF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- JavaScript Logika & Interaksi -->
+    <script>
+        /* ==================== SISTEM NAVIGASI TAB KIRI ==================== */
+        function switchLeftTab(tabName) {
+            // Sembunyikan semua konten kiri
+            document.getElementById('content-tujuan').classList.add('hidden');
+            document.getElementById('content-materi').classList.add('hidden');
+            document.getElementById('content-evaluasi').classList.add('hidden');
+            
+            // Atur gaya tab menjadi pasif
+            const tabTujuan = document.getElementById('tab-tujuan');
+            const tabMateri = document.getElementById('tab-materi');
+            const tabEvaluasi = document.getElementById('tab-evaluasi');
+
+            [tabTujuan, tabMateri, tabEvaluasi].forEach(tab => {
+                tab.classList.remove('text-blue-600', 'border-blue-600', 'bg-blue-50/50');
+                tab.classList.add('text-slate-600', 'border-transparent');
+            });
+
+            // Aktifkan tab terpilih
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            const activeTab = document.getElementById('tab-' + tabName);
+            activeTab.classList.remove('text-slate-600', 'border-transparent');
+            activeTab.classList.add('text-blue-600', 'border-blue-600', 'bg-blue-50/50');
+        }
+
+        /* ==================== SISTEM NAVIGASI TAB KANAN ==================== */
+        function switchRightTab(tabName) {
+            const btnBuiltin = document.getElementById('btn-tab-builtin');
+            const btnAssemblr = document.getElementById('btn-tab-assemblr');
+            
+            const viewBuiltin = document.getElementById('container-3d-builtin');
+            const viewAssemblr = document.getElementById('container-assemblr-embed');
+            const controlHint = document.getElementById('control-hint');
+
+            if (tabName === 'built-in') {
+                btnBuiltin.className = "px-3 py-1 rounded bg-indigo-600 text-white font-bold transition-all flex items-center gap-1.5";
+                btnAssemblr.className = "px-3 py-1 rounded text-slate-400 hover:text-white transition-all flex items-center gap-1.5";
+                viewBuiltin.classList.remove('hidden');
+                viewAssemblr.classList.add('hidden');
+                controlHint.classList.remove('hidden');
+                
+                // Triger resize untuk Three.js saat ditampilkan pertama kali
+                setTimeout(onWindowResize, 50);
+            } else {
+                btnAssemblr.className = "px-3 py-1 rounded bg-indigo-600 text-white font-bold transition-all flex items-center gap-1.5";
+                btnBuiltin.className = "px-3 py-1 rounded text-slate-400 hover:text-white transition-all flex items-center gap-1.5";
+                viewBuiltin.classList.add('hidden');
+                viewAssemblr.classList.remove('hidden');
+                controlHint.classList.add('hidden');
+            }
+        }
+
+        /* ==================== KUIS EVALUASI (10 SOAL PILIHAN GANDA) ==================== */
+        const quizData = [
+            {
+                q: "Sebuah kubus memiliki panjang rusuk 6 cm. Manakah dari pernyataan berikut yang benar mengenai volume kubus tersebut?",
+                opts: {
+                    A: "Volume kubus adalah 36 cm³",
+                    B: "Volume kubus adalah 144 cm³",
+                    C: "Volume kubus adalah 216 cm³",
+                    D: "Volume kubus adalah 324 cm³",
+                    E: "Volume kubus adalah 512 cm³"
+                },
+                ans: "C",
+                expl: "Volume Kubus = s³ = 6 × 6 × 6 = 216 cm³."
+            },
+            {
+                q: "Berapakah jumlah titik sudut yang dimiliki oleh sebuah balok?",
+                opts: {
+                    A: "4 buah",
+                    B: "6 buah",
+                    C: "8 buah",
+                    D: "12 buah",
+                    E: "16 buah"
+                },
+                ans: "C",
+                expl: "Baik kubus maupun balok memiliki tepat 8 titik sudut."
+            },
+            {
+                q: "Sebuah balok memiliki ukuran panjang 10 cm, lebar 5 cm, and tinggi 4 cm. Volume balok tersebut adalah...",
+                opts: {
+                    A: "50 cm³",
+                    B: "100 cm³",
+                    C: "150 cm³",
+                    D: "200 cm³",
+                    E: "250 cm³"
+                },
+                ans: "D",
+                expl: "Volume Balok = p × l × t = 10 × 5 × 4 = 200 cm³."
+            },
+            {
+                q: "Unsur pembentuk balok yang sejajar dan selalu memiliki ukuran yang sama besar satu sama lain adalah...",
+                opts: {
+                    A: "Semua rusuknya",
+                    B: "Sisi-sisi yang berhadapan",
+                    C: "Semua titik sudutnya",
+                    D: "Diagonal ruang saja",
+                    E: "Sisi yang berdekatan"
+                },
+                ans: "B",
+                expl: "Sisi-sisi yang berhadapan pada balok berbentuk persegi panjang yang sejajar dan sama besar."
+            },
+            {
+                q: "Jika sebuah wadah berbentuk kubus terisi penuh oleh air sebanyak 1.000 cm³, berapakah panjang rusuk wadah tersebut?",
+                opts: {
+                    A: "5 cm",
+                    B: "10 cm",
+                    C: "20 cm",
+                    D: "50 cm",
+                    E: "100 cm"
+                },
+                ans: "B",
+                expl: "s = ∛V = ∛1.000 = 10 cm."
+            },
+            {
+                q: "Bagian jaring-jaring kubus terdiri dari bangun datar berbentuk...",
+                opts: {
+                    A: "6 persegi panjang",
+                    B: "6 persegi yang kongruen",
+                    C: "4 persegi dan 2 segitiga",
+                    D: "4 persegi panjang dan 2 persegi",
+                    E: "6 segitiga sama sisi"
+                },
+                ans: "B",
+                expl: "Kubus terbentuk dari 6 sisi berbentuk persegi yang semuanya kongruen (sama besar)."
+            },
+            {
+                q: "Jika kita melihat sebuah balok dari arah ATAS (spasial atas), bangun datar apa yang paling mungkin kita lihat?",
+                opts: {
+                    A: "Segitiga",
+                    B: "Lingkaran",
+                    C: "Trapesium",
+                    D: "Persegi panjang atau persegi",
+                    E: "Segi lima beraturan"
+                },
+                ans: "D",
+                expl: "Pandangan atas (peta lantai) dari balok menunjukkan dimensi panjang dan lebar, yang membentuk persegi panjang atau persegi."
+            },
+            {
+                q: "Dua buah kubus mainan masing-masing memiliki panjang rusuk 3 cm. Jika kedua kubus tersebut ditumpuk/digabungkan menjadi satu balok tegak, berapakah volume gabungan bangun tersebut?",
+                opts: {
+                    A: "27 cm³",
+                    B: "54 cm³",
+                    C: "81 cm³",
+                    D: "108 cm³",
+                    E: "162 cm³"
+                },
+                ans: "B",
+                expl: "Volume 1 kubus = 3³ = 27 cm³. Karena ada 2 kubus, maka volume total = 2 × 27 = 54 cm³."
+            },
+            {
+                q: "Manakah di bawah ini yang merupakan ciri khas dari rusuk-rusuk kubus dibanding balok?",
+                opts: {
+                    A: "Semua rusuk kubus tidak sama panjang",
+                    B: "Jumlah rusuk kubus lebih sedikit dari balok",
+                    C: "Semua rusuk kubus memiliki panjang yang sama",
+                    D: "Kubus hanya memiliki 4 rusuk tegak saja",
+                    E: "Rusuk kubus selalu berbentuk melengkung"
+                },
+                ans: "C",
+                expl: "Ciri khas utama kubus adalah memiliki 12 rusuk yang semuanya berukuran sama panjang."
+            },
+            {
+                q: "Sebuah peta menggunakan sistem berpetak (grid). Jika rumah Bayu berada di koordinat (C, 4) dan sekolahnya berada di (C, 7) pada kolom yang sama, berapa langkah satuan Bayu harus berjalan lurus ke arah utara?",
+                opts: {
+                    A: "2 langkah",
+                    B: "3 langkah",
+                    C: "4 langkah",
+                    D: "5 langkah",
+                    E: "7 langkah"
+                },
+                ans: "B",
+                expl: "Karena kolomnya sama (C), kita kurangi barisnya: 7 - 4 = 3 langkah satuan."
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+        let selectedAnswers = Array(10).fill(null);
+        let timerInterval = null;
+        let totalSeconds = 0;
+
+        function startQuiz() {
+            document.getElementById('quiz-start-screen').classList.add('hidden');
+            document.getElementById('quiz-active-screen').classList.remove('hidden');
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            
+            currentQuestionIdx = 0;
+            selectedAnswers = Array(10).fill(null);
+            totalSeconds = 0;
+            
+            startTimer();
+            loadQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                totalSeconds++;
+                const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+                const secs = String(totalSeconds % 60).padStart(2, '0');
+                document.getElementById('timer-val').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            const currentQ = quizData[currentQuestionIdx];
+            document.getElementById('quiz-progress').textContent = `Pertanyaan ${currentQuestionIdx + 1} dari 10`;
+            document.getElementById('quiz-question-text').textContent = currentQ.q;
+            
+            // Set teks opsi
+            document.getElementById('text-opt-A').textContent = currentQ.opts.A;
+            document.getElementById('text-opt-B').textContent = currentQ.opts.B;
+            document.getElementById('text-opt-C').textContent = currentQ.opts.C;
+            document.getElementById('text-opt-D').textContent = currentQ.opts.D;
+            document.getElementById('text-opt-E').textContent = currentQ.opts.E;
+
+            // Reset highlight opsi
+            const options = ['A', 'B', 'C', 'D', 'E'];
+            options.forEach(opt => {
+                const btn = document.getElementById(`btn-opt-${opt}`);
+                btn.className = "w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all text-xs sm:text-sm flex items-start gap-3 bg-white";
+                btn.querySelector('span:first-child').className = "bg-slate-200 text-slate-800 font-bold w-6 h-6 shrink-0 flex items-center justify-center rounded-lg text-xs";
+            });
+
+            // Highlight jika sebelumnya sudah dijawab
+            const userAns = selectedAnswers[currentQuestionIdx];
+            if (userAns) {
+                highlightSelectedOption(userAns);
+                enableNextButton();
+            } else {
+                disableNextButton();
+            }
+
+            // Tampilkan/sembunyikan tombol kembali
+            if (currentQuestionIdx === 0) {
+                document.getElementById('btn-prev').classList.add('hidden');
+            } else {
+                document.getElementById('btn-prev').classList.remove('hidden');
+            }
+
+            // Atur tulisan tombol selanjutnya / selesai
+            if (currentQuestionIdx === 9) {
+                document.getElementById('btn-next').textContent = "Selesai & Kumpulkan";
+            } else {
+                document.getElementById('btn-next').textContent = "Selanjutnya";
+            }
+        }
+
+        function selectOption(option) {
+            selectedAnswers[currentQuestionIdx] = option;
+            highlightSelectedOption(option);
+            enableNextButton();
+        }
+
+        function highlightSelectedOption(option) {
+            const options = ['A', 'B', 'C', 'D', 'E'];
+            options.forEach(opt => {
+                const btn = document.getElementById(`btn-opt-${opt}`);
+                if (opt === option) {
+                    btn.className = "w-full text-left p-3 rounded-xl border-blue-500 bg-blue-50/60 transition-all text-xs sm:text-sm flex items-start gap-3 border-2";
+                    btn.querySelector('span:first-child').className = "bg-blue-600 text-white font-bold w-6 h-6 shrink-0 flex items-center justify-center rounded-lg text-xs";
+                } else {
+                    btn.className = "w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-all text-xs sm:text-sm flex items-start gap-3 bg-white";
+                    btn.querySelector('span:first-child').className = "bg-slate-200 text-slate-800 font-bold w-6 h-6 shrink-0 flex items-center justify-center rounded-lg text-xs";
+                }
+            });
+        }
+
+        function enableNextButton() {
+            const btn = document.getElementById('btn-next');
+            btn.disabled = false;
+            btn.className = "px-5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow transition-all opacity-100 cursor-pointer";
+        }
+
+        function disableNextButton() {
+            const btn = document.getElementById('btn-next');
+            btn.disabled = true;
+            btn.className = "px-5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow transition-all opacity-50 cursor-not-allowed";
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIdx > 0) {
+                currentQuestionIdx--;
+                loadQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (selectedAnswers[currentQuestionIdx] === null) return;
+
+            if (currentQuestionIdx < 9) {
+                currentQuestionIdx++;
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-active-screen').classList.add('hidden');
+            document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+            let score = 0;
+            let correctCount = 0;
+            
+            quizData.forEach((q, idx) => {
+                if (selectedAnswers[idx] === q.ans) {
+                    correctCount++;
+                }
+            });
+
+            score = correctCount * 10;
+
+            document.getElementById('res-score-detail').textContent = `${correctCount} Benar / ${10 - correctCount} Salah`;
+            document.getElementById('res-final-score').textContent = score;
+        }
+
+        function restartQuiz() {
+            document.getElementById('review-container').classList.add('hidden');
+            startQuiz();
+        }
+
+        function showReviewList() {
+            const reviewContainer = document.getElementById('review-container');
+            const listItems = document.getElementById('review-list-items');
+            listItems.innerHTML = ''; // bersihkan
+
+            quizData.forEach((q, idx) => {
+                const userAns = selectedAnswers[idx];
+                const isCorrect = userAns === q.ans;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "pt-3 first:pt-0";
+                
+                itemDiv.innerHTML = `
+                    <p class="text-xs font-semibold text-slate-800">Soal ${idx + 1}: ${q.q}</p>
+                    <div class="mt-1.5 flex flex-wrap gap-2 text-[11px]">
+                        <span class="px-2 py-0.5 rounded ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            Pilihan Anda: ${userAns || '-'} (${isCorrect ? 'Benar' : 'Salah'})
+                        </span>
+                        <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">Kunci: ${q.ans}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1 italic"><strong>Penjelasan:</strong> ${q.expl}</p>
+                `;
+                listItems.appendChild(itemDiv);
+            });
+
+            reviewContainer.classList.remove('hidden');
+            // scroll otomatis ke review panel
+            reviewContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+
+        /* ==================== SIMULASI 3D JARING-JARING (Three.js) ==================== */
+        let scene, camera, renderer, controls;
+        let activeShape = 'cube'; // 'cube' atau 'rect'
+        let foldProgress = 1.0; // 0.0 (terbuka/2D) sampai 1.0 (tertutup/3D)
+        let autoRotate = true;
+        let faceGroups = []; // Menyimpan mesh masing-masing sisi untuk animasi lipat
+
+        function init3D() {
+            const mount = document.getElementById('canvas-3d-mount');
+            const width = mount.clientWidth;
+            const height = mount.clientHeight;
+
+            // 1. Scene & Background
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0f172a); // Slate-900
+
+            // 2. Camera
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+            camera.position.set(5, 5, 8);
+
+            // 3. Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.shadowMap.enabled = true;
+            mount.appendChild(renderer.domElement);
+
+            // 4. Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight1.position.set(10, 15, 10);
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.4); // Semburat biru
+            dirLight2.position.set(-10, -5, -10);
+            scene.add(dirLight2);
+
+            // 5. Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxDistance = 15;
+            controls.minDistance = 3;
+
+            // Buat Mesh Awal
+            buildFoldableShape();
+
+            // Mulai Loop Animasi
+            animate();
+
+            // Tangani Resize Layar agar 3D tetap presisi
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        // Membuat Jaring-jaring Lipat untuk Kubus / Balok
+        function buildFoldableShape() {
+            // Bersihkan objek lama dari scene
+            faceGroups.forEach(group => {
+                if (group.pivot) scene.remove(group.pivot);
+            });
+            while(scene.children.length > 3) { // sisakan lampu & kamera
+                scene.remove(scene.children[scene.children.length - 1]);
+            }
+            faceGroups = [];
+
+            // Parameter dimensi
+            let w, h, d; // lebar, tinggi, tebal
+            if (activeShape === 'cube') {
+                w = h = d = 1.8; // Rusuk kubus
+            } else {
+                w = 2.4; h = 1.4; d = 1.4; // Rusuk balok (p x l x t)
+            }
+
+            // Material transparan premium dengan bingkai tepi
+            const createFaceMesh = (width, height, colorCode, label) => {
+                const group = new THREE.Group();
+
+                // Plane Geometry
+                const geo = new THREE.PlaneGeometry(width, height);
+                const mat = new THREE.MeshPhongMaterial({
+                    color: colorCode,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.85,
+                    shininess: 80
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                group.add(mesh);
+
+                // Tambahkan Edges (Garis Tepi) agar jelas bentuknya
+                const edges = new THREE.EdgesGeometry(geo);
+                const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 2 });
+                const line = new THREE.LineSegments(edges, lineMat);
+                group.add(line);
+
+                return group;
+            };
+
+            // Palet warna estetik untuk membedakan sisi
+            const colors = {
+                alas: 0x4f46e5,    // Indigo
+                depan: 0xf59e0b,   // Amber
+                belakang: 0xd97706,// Amber gelap
+                kiri: 0x06b6d4,    // Cyan
+                kanan: 0x0891b2,   // Cyan gelap
+                tutup: 0x10b981    // Emerald
+            };
+
+            // 1. SISI ALAS (Pusat - Diam)
+            const faceAlas = createFaceMesh(w, d, colors.alas, "ALAS");
+            faceAlas.rotation.x = -Math.PI / 2; // Rebahkan ke lantai XZ
+            scene.add(faceAlas);
+
+            // 2. SISI DEPAN (Front)
+            const pivotDepan = new THREE.Group();
+            pivotDepan.position.set(0, 0, d/2);
+            const meshDepan = createFaceMesh(w, h, colors.depan, "DEPAN");
+            meshDepan.position.set(0, h/2, 0);
+            pivotDepan.add(meshDepan);
+            scene.add(pivotDepan);
+            faceGroups.push({ pivot: pivotDepan, startRotX: Math.PI/2, targetRotX: 0, axis: 'x' });
+
+            // 3. SISI BELAKANG (Back)
+            const pivotBelakang = new THREE.Group();
+            pivotBelakang.position.set(0, 0, -d/2);
+            const meshBelakang = createFaceMesh(w, h, colors.belakang, "BELAKANG");
+            meshBelakang.position.set(0, h/2, 0);
+            pivotBelakang.add(meshBelakang);
+            scene.add(pivotBelakang);
+            faceGroups.push({ pivot: pivotBelakang, startRotX: -Math.PI/2, targetRotX: 0, axis: 'x' });
+
+            // 4. SISI KIRI (Left)
+            const pivotKiri = new THREE.Group();
+            pivotKiri.position.set(-w/2, 0, 0);
+            const meshKiri = createFaceMesh(d, h, colors.kiri, "KIRI"); // lebar d, tinggi h
+            meshKiri.position.set(0, h/2, 0);
+            meshKiri.rotation.y = -Math.PI / 2; // hadap kiri
+            pivotKiri.add(meshKiri);
+            scene.add(pivotKiri);
+            faceGroups.push({ pivot: pivotKiri, startRotZ: Math.PI/2, targetRotZ: 0, axis: 'z' });
+
+            // 5. SISI KANAN (Right)
+            const pivotKanan = new THREE.Group();
+            pivotKanan.position.set(w/2, 0, 0);
+            const meshKanan = createFaceMesh(d, h, colors.kanan, "KANAN");
+            meshKanan.position.set(0, h/2, 0);
+            meshKanan.rotation.y = Math.PI / 2; // hadap kanan
+            pivotKanan.add(meshKanan);
+            scene.add(pivotKanan);
+            faceGroups.push({ pivot: pivotKanan, startRotZ: -Math.PI/2, targetRotZ: 0, axis: 'z' });
+
+            // 6. SISI TUTUP (Top Lid - attached to SISI BELAKANG top edge)
+            const pivotTutup = new THREE.Group();
+            pivotTutup.position.set(0, h, 0); // di bagian atas sisi belakang
+            const meshTutup = createFaceMesh(w, d, colors.tutup, "TUTUP");
+            meshTutup.position.set(0, 0, d/2); // menjulur ke depan
+            meshTutup.rotation.x = -Math.PI / 2; // rata mendatar
+            pivotTutup.add(meshTutup);
+            pivotBelakang.add(pivotTutup); // anak dari pivotBelakang
+            faceGroups.push({ pivot: pivotTutup, startRotX: -Math.PI/2, targetRotX: 0, axis: 'x_nested' });
+
+            // Set update lipatan awal sesuai slider
+            updateFolding();
+        }
+
+        // Dipanggil saat slider digeser
+        function onFoldSliderChange(value) {
+            foldProgress = value / 100;
+            
+            const label = document.getElementById('fold-percentage');
+            if (value == 0) label.textContent = "Terbuka (2D)";
+            else if (value == 100) label.textContent = "Sempurna (3D)";
+            else label.textContent = `Melipat (${value}%)`;
+
+            updateFolding();
+        }
+
+        // Logika animasi lipat berdasarkan nilai foldProgress
+        function updateFolding() {
+            faceGroups.forEach(f => {
+                const factor = foldProgress; // 0.0 sampai 1.0
+                
+                if (f.axis === 'x') {
+                    // Interpolasi rotasi X antara keadaan terbuka (start) dan tertutup (target)
+                    const currentRotX = f.startRotX * (1 - factor) + f.targetRotX * factor;
+                    f.pivot.rotation.x = currentRotX;
+                } else if (f.axis === 'z') {
+                    // Interpolasi rotasi Z antara keadaan terbuka (start) dan tertutup (target)
+                    const currentRotZ = f.startRotZ * (1 - factor) + f.targetRotZ * factor;
+                    f.pivot.rotation.z = currentRotZ;
+                } else if (f.axis === 'x_nested') {
+                    // Interpolasi rotasi X anak/tutup relatif terhadap posisi lipat punggungnya
+                    const currentRotX = f.startRotX * (1 - factor) + f.targetRotX * factor;
+                    f.pivot.rotation.x = currentRotX;
+                }
+            });
+        }
+
+        function setShape3D(shape) {
+            activeShape = shape;
+            
+            const btnCube = document.getElementById('btn-shape-cube');
+            const btnRect = document.getElementById('btn-shape-rect');
+
+            if (shape === 'cube') {
+                btnCube.className = "px-2 py-0.5 rounded text-[10px] bg-indigo-600 font-bold border border-indigo-400";
+                btnRect.className = "px-2 py-0.5 rounded text-[10px] bg-slate-800 hover:bg-slate-700 border border-slate-700";
+            } else {
+                btnRect.className = "px-2 py-0.5 rounded text-[10px] bg-indigo-600 font-bold border border-indigo-400";
+                btnCube.className = "px-2 py-0.5 rounded text-[10px] bg-slate-800 hover:bg-slate-700 border border-slate-700";
+            }
+
+            buildFoldableShape();
+        }
+
+        function toggleAutoRotate() {
+            autoRotate = !autoRotate;
+            const btn = document.getElementById('btn-auto-rotate');
+            if (autoRotate) {
+                btn.className = "bg-emerald-600 hover:bg-emerald-700 px-3 py-1 rounded text-[10px] font-bold flex items-center gap-1 transition-all";
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> AKTIF`;
+            } else {
+                btn.className = "bg-slate-600 hover:bg-slate-700 px-3 py-1 rounded text-[10px] font-bold flex items-center gap-1 transition-all";
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> MATI`;
+            }
+        }
+
+        function onWindowResize() {
+            const mount = document.getElementById('canvas-3d-mount');
+            if (!mount) return;
+            const width = mount.clientWidth;
+            const height = mount.clientHeight;
+
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Putar otomatis jika diaktifkan
+            if (autoRotate) {
+                scene.rotation.y += 0.005;
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Inisialisasi awal saat halaman selesai dimuat
+        window.onload = function() {
+            init3D();
+        };
+    </script>
+</body>
+</html>
